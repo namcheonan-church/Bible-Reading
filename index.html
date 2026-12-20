@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함께 걷는 성경읽기표</title>
-<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 모습과 옷 색도 고를 수 있다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
+<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -159,11 +159,14 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
 #meRow{display:flex;gap:14px;align-items:center}
 #charBtn{border:0;background:none;padding:0;display:grid;justify-items:center;gap:3px;font-size:14px;color:var(--soft);flex:none}
 #cdlg{width:min(94vw,440px);padding:20px}
-#cdlg .kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
-#cdlg .kinds button{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:13px}
-#cdlg .cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 18px}
-#cdlg .cols button{padding:0;border:2px solid var(--line)}
-#cdlg .kinds [aria-pressed=true],#cdlg .cols [aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose)}
+#cBig{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 12px}
+#cBig div{display:grid;gap:8px;margin:0}#cBig #cS{grid-template-columns:1fr 1fr}#cS [aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--on);font-weight:700}
+#cT2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}#cT2 button{padding:6px 2px;font-size:15px;min-height:44px}
+#cT2 [aria-selected=true]{background:var(--plum);border-color:var(--plum);color:var(--on);font-weight:700}
+#cK{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:7px;margin:12px 0 14px;height:min(300px,42vh);overflow-y:auto;padding:3px}
+#cK button{display:grid;justify-items:center;gap:3px;padding:6px 2px;font-size:13px;line-height:1.3}
+#cK .sw{width:40px;height:40px;border-radius:50%;border:1px solid var(--line)}
+#cK [aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose)}
 #cdlg .go{display:flex;gap:8px;margin:0}#cdlg .go button{flex:1}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw;z-index:9}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;flex:none}
@@ -184,7 +187,7 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
 </section>
 </div>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div></dialog>
-<dialog id="cdlg" aria-labelledby="cT"><h3 id="cT">함께 걸을 내 캐릭터</h3><div class="kinds" id="cK"></div><p class="soft">옷 색</p><div class="cols" id="cC"></div><div class="go"><button id="cNo">닫기</button><button class="main" id="cOk">선택하기</button></div></dialog>
+<dialog id="cdlg" aria-labelledby="cT"><h3 id="cT">함께 걸을 내 캐릭터</h3><div id="cBig"><span id="cP"></span><div><div id="cS"></div><button id="cR">아무거나 골라 보기</button></div></div><div id="cT2" role="tablist"></div><div id="cK"></div><div class="go"><button id="cNo">닫기</button><button class="main" id="cOk">선택하기</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 
 <script src="config.js"></script>
@@ -245,18 +248,48 @@ const call=(action,o={})=>{const q={action,token,...o};
 let token=live?LS.get('token'):'demo',S=null,M=[],pos=-1,pend={},busy=false,timer=0,pick=-1,open=new Set();
 $('demo').hidden=!!live;
 
-/* 캐릭터: 모습 8가지, 옷 색 6가지. '모습-색'으로 저장합니다 */
-const KINDS=['짧은 머리','긴 머리','묶은 머리','모자','지팡이','어린이','배낭','성경책'];
-const COLORS=[['크림','#fff6e6'],['노랑','#ffd166'],['초록','#6fae7c'],['하늘','#8ecae6'],['보라','#7b5ea7'],['빨강','#c8324f']];
-const lookOf=m=>{if(/^[0-7]-[0-5]$/.test(m.look))return m.look;let h=0;for(const c of String(m.id))h=(h*31+c.charCodeAt(0))>>>0;return h%8+'-'+h%6};
-const fig=l=>{const[k,ci]=l.split('-').map(Number),c=COLORS[ci][1],d='#35152f',hair=k===4?'#e9e2e6':d,skirt=k===1||k===2;
-  const back=(k===1?`<path d="M-5-48Q-11-40-8-30L-2-32L1-47Z" fill="${d}"/>`:'')+(k===2?`<circle cx="-7.5" cy="-49" r="3.6" fill="${d}"/>`:'')+(k===6?`<rect x="-14" y="-35" width="9" height="16" rx="3.5" fill="#a5552f"/>`:'');
-  const head=`<circle cy="-45" r="6" fill="#c98b6b"/>`+(k===3?`<path d="M-5.5-47Q-4-55 1-54Q6-53 5.5-47Z" fill="#f3d9a4"/><path d="M-10-46.5H10" stroke="#f3d9a4" stroke-width="2.6" stroke-linecap="round"/>`:`<path d="M-6-44a6.3 6.3 0 0 1 11.6-4Q0-47-2-41Z" fill="${hair}"/>`);
-  const hand=k===4?`<path d="M13-34L14 1" stroke="#7a4a2a" stroke-width="2.4" stroke-linecap="round"/>`:k===7?`<rect x="8" y="-31" width="8" height="10" rx="1.2" fill="${d}"/><path d="M12-29v5M10-27.5h4" stroke="#ffd166" stroke-width="1.2"/>`:'';
-  const arm=k===4||k===7?`<path d="M3-31L11-25" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`:'';
-  const g=`${back}<path d="M-2-15L-7 0M2-15L8 0" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M-6-34Q0-41 6-34L${skirt?'11-8H-11':'9-12H-9'}Z" fill="${c}"/><path d="M0-38Q-5-38-6-34L${skirt?'-11-8H-4':'-9-12H-3'}Z" fill="${d}" opacity=".18"/>${head}${hand}${arm}`;
-  return k===5?`<g transform="scale(.72)">${g}</g>`:g};
-const face=(l,z)=>`<svg class="face" width="${z}" height="${z}" viewBox="-32 -60 64 64" aria-hidden="true">${fig(l)}</svg>`;
+/* 캐릭터: '머리-옷색-옷-소품-성별' 번호로 저장합니다. 번호가 곧 기록이니 새것은 맨 뒤에 더하세요 */
+const PARTS=[
+['머리',['짧은 머리','단발','긴 머리','올린 머리','포니테일','양갈래','곱슬머리','흰머리','흰 파마','밀짚모자','야구모자','털모자','옆가르마','스포츠머리','수염','흰 수염','흰 단발']],
+['옷 색',['크림','노랑','초록','하늘','보라','빨강','분홍','주황','남색','민트','갈색','회색']],
+['옷',['바지','치마','긴 코트','한복','어린이','휠체어','정장']],
+['소품',['없음','안경','지팡이','배낭','성경책','등불','우산','꽃','기타','풍선','강아지','유아차']]];
+const COLORS=['#fff6e6','#ffd166','#6fae7c','#8ecae6','#7b5ea7','#c8324f','#f49ac1','#f08a3c','#34508f','#7fd1bd','#8a5a3c','#a9a3ad'];
+/* 성별마다 보여 줄 머리와 옷 */
+const SEX=['남자','여자'],FIT=[{0:[0,12,13,6,14,7,15,9,10,11],2:[0,6,2,3,4,5]},{0:[1,2,3,4,5,6,0,16,8,9,10,11],2:[1,0,2,3,4,5]}];
+const OLD=[[0,0,0],[2,1,0],[3,1,0],[9,0,0],[7,0,2],[0,4,0],[0,0,3],[0,0,4]];
+const lookOf=m=>{let a=String(m.look||'').split('-').map(Number);
+  if(a.length===2&&OLD[a[0]]){const o=OLD[a[0]];a=[o[0],a[1],o[1],o[2]]}
+  if(a.length===4)a.push([1,2,3,4,5,8].includes(a[0])||a[2]===1?1:0);
+  if(a.length===5&&a.every((n,i)=>n>=0&&n<(i<4?PARTS[i][1].length:2)))return a.join('-');
+  let h=7;for(const c of String(m.id))h=(h*33+c.charCodeAt(0))>>>0;const g=h%2,k=h>>>1;return[FIT[g][0][k%10],(h*5+3)%12,FIT[g][2][k%4],0,g].join('-')};
+const fig=l=>{const[hr,ci,bd,it,sx]=l.split('-').map(Number),c=COLORS[ci],d='#35152f',P=(p,f,x='')=>`<path d="${p}" fill="${f}" ${x}/>`,L=(p,f,w)=>`<path d="${p}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,C=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+  const cap=f=>P('M-6-44a6.3 6.3 0 0 1 11.6-4Q0-47-2-41Z',f),curl=f=>[[-6,-44,3.3],[-5,-48.5,3.6],[-1,-51,3.7],[3.4,-49.5,3.1]].map(a=>C(...a,f)).join('');
+  const back=[,()=>P('M-6-47Q-10-38-6-36.500L1-37V-47Z',d),()=>P('M-5-48Q-11-40-8-30L-2-32L1-47Z',d),()=>C(-6,-51.500,3.8,d),()=>P('M-4-50Q-15-50-12-35Q-9-40-4-44Z',d),()=>C(-7,-41,2.9,d)+C(-8,-36.500,2.5,d)+C(-8.500,-32.600,2,d)+C(-7.600,-39,1.3,'#c8324f')][hr]||(hr===16?()=>P('M-6-47Q-10-38-6-36.500L1-37V-47Z','#f1ebef'):sx&&hr>8&&hr<12?()=>P('M-5-47Q-10-40-7.500-32L-2-33L1-46Z',d):sx&&hr===6?()=>C(-7.500,-40.500,3.2,d)+C(-6.500,-36.500,2.8,d):sx&&hr===8?()=>C(-7,-40.500,2.8,'#f1ebef'):0);
+  const beard=f=>P('M-2-42.500Q3-41.500 6-44Q6.500-36.500 1.500-36.500Q-2-37.500-2-42.500Z',f);
+  const top=hr===12?P('M-6.200-43.500Q-7-52.500 0-52.500Q7-52.500 6.200-46.500Q3-50-2-48.500Q-3-45-4-42.500Z',d):hr===13?P('M-6-45.500A6.200 6.200 0 0 1 5.700-47.500Q0-49.500-3.500-45Z',d):hr===14?cap(d)+beard(d):hr===15?cap('#f1ebef')+beard('#f1ebef'):hr===16?cap('#f1ebef'):hr<6?cap(d):hr===6?curl(d):hr===7?cap('#f1ebef'):hr===8?curl('#f1ebef'):hr===9?P('M-5.500-47Q-4-55 1-54Q6-53 5.500-47Z','#f3d9a4')+L('M-10-46.500H10','#f3d9a4',2.6)+L('M-5-48.300H5','#c8324f',1.3):hr===10?P('M-6.300-45.500Q-6-53 0-52.500Q6-52 6-46.500Z','#34508f')+L('M4-46.600H11','#34508f',2.4):P('M-6.300-45Q-6-53.500 0-53.500Q6-53 6-46Z','#c8324f')+L('M-5.800-45.800L5.600-46.600','#fff6e6',2.6)+C(0,-54.500,2.4,'#fff6e6');
+  const sk='#c98b6b',bare=L('M-2-12L-6-1M2-12L7-1',sk,3)+L('M-6.500 0H-4.500M6.500 0H9',d,3),legs=L('M-2-15L-7 0M2-15L8 0',d,sx?3.6:4.4),sh='fill-opacity=".18"';
+  const dress=bare+P('M-5.500-34Q0-41 5.500-34L4.500-26L12-9H-12L-4.500-26Z',c)+P('M0-38Q-5-38-5.500-34L-4.500-26L-12-9H-4L-1-26Z',d,sh)+L('M-4.300-26H4.300','#fffaf0',1.5);
+  const body=bd===1||bd===4&&sx?dress
+    :bd===6?legs+P('M-7-34Q0-41 7-34L8-13H-8Z',c)+P('M0-38Q-6-38-7-34L-8-13H-3Z',d,sh)+P('M0-38L5-36.500L3-26Z','#fffaf0')+L('M2.800-35L3-29','#c8324f',1.7)
+    :bd===3&&!sx?P('M-7-22L-9-3H-2L0-14L2-3H9L7-22Z','#fffaf0')+L('M-8.500-3.500H-2.500M2.500-3.500H8.500','#8a5a3c',1.3)+L('M-6 0H-3M5 0H8',d,3)+P('M-7-34Q0-41 7-34L8-18H-8Z',c)+P('M0-38Q-6-38-7-34L-8-18H-3Z',d,sh)+L('M0-37L4-30','#fffaf0',1.8)+L('M4-30L3-22M4-30L7-24','#fffaf0',1.4)
+    :bd===2?legs+P('M-6-34Q0-41 6-34L9-5H-9Z',c)+P('M0-38Q-5-38-6-34L-9-5H-3Z',d,sh)+[-29,-23,-17].map(y=>C(3,y,1,d)).join('')
+    :bd===3?P('M-5-27H5Q14-12 13-2H-13Q-14-12-5-27Z',c)+P('M-2-27H-5Q-14-12-13-2H-6Z',d,sh)+P('M-6-34Q0-41 6-34L7-25H-7Z','#fffaf0')+L('M1-34L3-27L2-18M3-27L6-20','#c8324f',1.6)+L('M-5 0H-3M5 0H8',d,3)
+    :bd===5?L('M-11-32H-8L-6-14H8',d,2.2)+L('M0-14H9L11-4H14',d,4)+P('M-6-34Q0-41 6-34L7-13H-7Z',c)+P('M0-38Q-5-38-6-34L-7-13H-2Z',d,sh)+`<circle cx="-3" cy="-9.500" r="9" fill="none" stroke="#6f6570" stroke-width="2.2"/>`+C(-3,-9.5,1.8,'#6f6570')+`<circle cx="9" cy="-2.500" r="2.500" fill="none" stroke="#6f6570" stroke-width="1.600"/>`
+    :sx?legs+P('M-5.500-34Q0-41 5.500-34L4.500-25L7-13H-7L-4.500-25Z',c)+P('M0-38Q-5-38-5.500-34L-4.500-25L-7-13H-3L-1-25Z',d,sh):legs+P('M-7-34Q0-41 7-34L8-13H-8Z',c)+P('M0-38Q-6-38-7-34L-8-13H-3Z',d,sh);
+  const sl=bd===3&&sx?'#fffaf0':c,arm=it===0||it===1||it===3?'':L('M3-31L11-25',sl,4)+C(12.5,-24.5,1.9,'#c98b6b');
+  const pack=it===3?`<rect x="-15" y="-35" width="10" height="17" rx="3.500" fill="#a5552f"/><rect x="-15" y="-27" width="6" height="7" rx="2" fill="#c97843"/>`:'';
+  const item=[,()=>`<g fill="none" stroke="${d}" stroke-width="1"><circle cx="3.600" cy="-44.500" r="2.200"/><path d="M1.400-44.700L-4-45.500"/></g>`,()=>L('M13-34L14 1','#7a4a2a',2.4),,()=>`<rect x="9" y="-32" width="9" height="11" rx="1.200" fill="#5a1f2c"/>`+L('M13.500-30v6M11.500-28h4','#ffd166',1.2),
+    ()=>C(14,-17,9,'#fff3b0" fill-opacity=".45')+L('M13-25V-22',d,1.4)+`<rect x="10" y="-22" width="8" height="10" rx="2" fill="#ffe27a" stroke="${d}" stroke-width="1.400"/>`+P('M14-20Q17-16 14-14Q11-16 14-20Z','#f08a3c'),
+    ()=>L('M13-24V-60',d,1.4)+P('M-8-55Q-5-67 13-67Q31-67 33-55Q28-58 23-55Q18-58 13-55Q8-58 3-55Q-3-58-8-55Z','#c8324f'),
+    ()=>L('M13-23L15-33M13-23L11-33M13-23L19-31','#4f8a5b',1.3)+C(15,-35,2.8,'#f49ac1')+C(10.5,-34,2.6,'#ffd166')+C(19.5,-32,2.6,'#fff6e6')+C(15,-35,1,d),
+    ()=>`<g transform="rotate(-28 6 -21)">${C(0,-20,6.2,'#c97843')+C(7,-20,4.8,'#c97843')+C(3,-20,2,d)+L('M8-20H22',d,2.2)}</g>`,
+    ()=>L('M13-25Q16-38 14-52','#fff',1)+P('M14-70a8 9 0 0 1 0 18a8 9 0 0 1 0-18Z','#c8324f')+P('M10-65q1.500-3 4-3','none','stroke="#fff" stroke-width="1.300" stroke-linecap="round"'),
+    ()=>L('M13-25L20-9','#c8324f',1)+P('M18-11Q19-13 27-12L30-17Q35-18 36-13L33-10L32-5H19Z','#b9793f')+L('M20-6V0M24-6V0M29-6V0M32-6V0','#b9793f',2.4)+L('M18-11L14-15','#b9793f',2.2)+P('M30-17L28-11L32-13Z','#7a4a2a')+C(33.5,-14.5,.8,d),
+    ()=>L('M13-25L19-17',d,2)+P('M17-18H35Q35-7 26-7Q18-7 17-18Z','#8ecae6')+P('M26-18V-29Q35-28 35-18Z','#34508f')+`<circle cx="21" cy="-2.500" r="2.600" fill="none" stroke="${d}" stroke-width="1.600"/><circle cx="31" cy="-2.500" r="2.600" fill="none" stroke="${d}" stroke-width="1.600"/>`][it];
+  const g=(pack)+(back?back():'')+body+C(0,-45,6,sk)+(sx?C(3,-42.600,1.3,'#e4756f'):'')+top+(item?item():'')+arm;
+  return bd===4?`<g transform="scale(.74)">${g}</g>`:g};
+const face=(l,z)=>`<svg class="face" width="${z}" height="${z}" viewBox="-29 -70 74 74" aria-hidden="true">${fig(l)}</svg>`;
 
 /* 첫 화면 그림: 한 무리가 함께 움직입니다 */
 const draw=()=>{
@@ -271,7 +304,7 @@ const draw=()=>{
   /* 내 캐릭터는 무리 한가운데에 섭니다 */
   const ms=S&&S.members?S.members.filter(m=>m.id!==S.me.id).slice(0,Math.max(0,n-1)):[];if(S&&S.members)ms.splice(n>>1,0,{...S.me,self:1});
   for(let i=0;i<n;i++){const m=ms[i],x=cx-half+gap*(i+.5)+(m&&m.self?0:((i*7)%5-2)*1.5),k=w<600?.82:1,yy=y(x)+(m&&m.self?9:[3,8,5,9,2][i%5]);
-    ppl+=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k})"><ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(m?lookOf(m):(i*3)%8+'-'+(i*5)%6)}${m&&m.self?'<path d="M-7-73H7L0-62Z" fill="#b92f55" stroke="#fff" stroke-width="1"/>':''}</g>`}
+    ppl+=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k})"><ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(m?lookOf(m):lookOf({id:'p'+i}))}${m&&m.self?'<path d="M-7-85H7L0-74Z" fill="#b92f55" stroke="#fff" stroke-width="1"/>':''}</g>`}
   v.setAttribute('viewBox',`0 0 ${w} ${h}`);
   v.innerHTML=`<circle cx="${sx}" cy="${sy}" r="${h*.42}" fill="var(--sun)" opacity=".18"/><circle cx="${sx}" cy="${sy}" r="${h*.29}" fill="var(--sun)" opacity=".28"/><circle cx="${sx}" cy="${sy}" r="${h*.16}" fill="var(--sun)"/>
   <path d="${hill(t=>h*(.56+.09*Math.sin(t*7+1)))}" fill="var(--far)" opacity=".6"/><path d="${hill(t=>h*(.7+.1*Math.sin(t*5+3.4)-.05*t))}" fill="var(--mid)"/>
@@ -331,7 +364,7 @@ async function enter(){const s=await call('state');
   if(!s.me){take(s);$('gate').hidden=false;$('app').hidden=true;return}
   const p=(()=>{try{return JSON.parse(LS.get('pend'))}catch(e){return null}})();
   if(live&&p&&p.pend){pend=p.pend;s.me.pos=p.pos}
-  $('gate').hidden=true;$('app').hidden=false;open=new Set();pick=-1;take(s);books();tab(false);flush()}
+  $('gate').hidden=true;$('app').hidden=false;open=new Set();pick=-1;take(s);books();tab(false);flush();if(live&&!s.me.look&&!$('cdlg').open)choose()}
 const leave=()=>{token=null;pend={};clearTimeout(timer);LS.set('token',null);LS.set('pend',null);enter().catch(fail)};
 const fail=e=>{if(e.message==='AUTH')return leave();$('sum').hidden=false;$('sumText').innerHTML='';$('sumText').append('기록을 불러오지 못했습니다. ');const b=document.createElement('button');b.textContent='다시 시도';b.style.color='var(--ink)';b.onclick=()=>enter().catch(fail);$('sumText').append(b)};
 const tell=e=>e.message==='AUTH'?leave():toast(e.message);
@@ -341,16 +374,23 @@ let fresh=true;
 const mode=n=>{fresh=n;$('mNew').setAttribute('aria-pressed',n);$('mOld').setAttribute('aria-pressed',!n);$('codeBox').hidden=$('consent').hidden=!n;$('fGo').textContent=n?'걷기 시작':'이어서 걷기';$('fErr').textContent=''};
 $('mNew').onclick=()=>mode(true);$('mOld').onclick=()=>mode(false);
 $('f').onsubmit=async e=>{e.preventDefault();$('fGo').disabled=true;$('fErr').textContent='';
-  try{const r=await call(fresh?'join':'login',{name:$('fName').value.trim(),pin:$('fPin').value,code:$('fCode').value});token=r.token;if(live)LS.set('token',token);$('f').reset();await enter();scrollTo(0,0);if(fresh)choose()}catch(x){$('fErr').textContent=x.message}$('fGo').disabled=false};
+  try{const r=await call(fresh?'join':'login',{name:$('fName').value.trim(),pin:$('fPin').value,code:$('fCode').value});token=r.token;if(live)LS.set('token',token);$('f').reset();await enter();scrollTo(0,0);if(fresh&&!live)choose()}catch(x){$('fErr').textContent=x.message}$('fGo').disabled=false};
 $('tMe').onclick=()=>tab(false);$('tAll').onclick=()=>{tab(true);refresh()};$('reload').onclick=refresh;
 $('readNext').onclick=async()=>{const i=nextI();if(i>=0){setMany([i],1,label(i)+' 읽음');return}
   try{await flush();take(await call('round'));books()}catch(e){tell(e)}};
 /* 캐릭터 고르기 */
-let cl=[0,0];
-const chars=()=>{$('cK').innerHTML=KINDS.map((n,i)=>`<button data-k="${i}" aria-pressed="${i===cl[0]}">${face(i+'-'+cl[1],58)}${n}</button>`).join('');
-  $('cC').innerHTML=COLORS.map((c,i)=>`<button data-k="${i}" aria-pressed="${i===cl[1]}" aria-label="${c[0]}" style="background:${c[1]}"></button>`).join('')};
-const choose=()=>{cl=lookOf(S.me).split('-').map(Number);chars();$('cdlg').showModal()};
-[['cK',0],['cC',1]].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cl[k]=+b.dataset.k;chars();$(id).children[cl[k]].focus()});
+let cl=[0,0,0,0,0],ct=0;
+const list=i=>FIT[cl[4]][i]||PARTS[i][1].map((_,k)=>k);
+const kfocus=()=>$('cK').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+const chars=()=>{$('cP').innerHTML=face(cl.join('-'),104);
+  $('cS').innerHTML=SEX.map((n,i)=>`<button data-s="${i}" aria-pressed="${i===cl[4]}">${n}</button>`).join('');
+  $('cT2').innerHTML=PARTS.map((p,i)=>`<button role="tab" data-t="${i}" aria-selected="${i===ct}">${p[0]}</button>`).join('');
+  $('cK').innerHTML=list(ct).map(i=>`<button data-k="${i}" aria-pressed="${i===cl[ct]}">${ct===1?`<span class="sw" style="background:${COLORS[i]}"></span>`:face(cl.map((v,k)=>k===ct?i:v).join('-'),56)}${PARTS[ct][1][i]}</button>`).join('')};
+const choose=()=>{cl=lookOf(S.me).split('-').map(Number);ct=0;chars();$('cdlg').showModal()};
+$('cT2').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ct=+b.dataset.t;chars();$('cK').scrollTop=0;$('cT2').children[ct].focus()};
+$('cK').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const y=$('cK').scrollTop;cl[ct]=+b.dataset.k;chars();$('cK').scrollTop=y;kfocus()};
+$('cS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;cl[4]=+b.dataset.s;[0,2].forEach(i=>{if(!list(i).includes(cl[i]))cl[i]=list(i)[0]});chars();$('cS').children[cl[4]].focus()};
+$('cR').onclick=()=>{[0,1,2,3].forEach(i=>{const l=list(i);cl[i]=l[Math.floor(Math.random()*l.length)]});chars()};
 $('charBtn').onclick=choose;$('cNo').onclick=()=>$('cdlg').close();
 $('cOk').onclick=async()=>{const look=cl.join('-');$('cOk').disabled=true;
   try{await call('setting',{look});S.me.look=look;const m=S.members.find(x=>x.id===S.me.id);if(m)m.look=look;top_();walk();draw();$('cdlg').close();toast('캐릭터를 바꾸었습니다.')}catch(e){$('cdlg').close();tell(e)}
