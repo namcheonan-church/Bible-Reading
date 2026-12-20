@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함께 걷는 성경읽기표</title>
-<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
+<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있고, 그림을 누르면 모두의 캐릭터와 이름이 보인다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -41,6 +41,8 @@ header h1{font-size:clamp(20px,3.8vw,27px);line-height:1.25;margin:6px 0 4px}
 #introD{position:relative;z-index:6}
 #introD summary{cursor:pointer;width:fit-content;font-size:16px;font-weight:700;line-height:44px}
 #introD div{position:absolute;left:0;top:100%;width:min(100%,640px);display:grid;gap:8px;padding:16px 18px;border-radius:14px;background:var(--sky1);background:color-mix(in srgb,var(--sky1) 98%,transparent);font-size:15px}
+#sceneBox{position:relative}#sceneBox.on #scene{cursor:pointer}
+#seeAll{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:4px;min-height:40px;padding:4px 14px;font-size:14px;background:#54204a;border-color:#ffffff80;color:#fff}
 #scene{display:block;width:100%;height:clamp(230px,34vw,340px);margin-top:-8px}
 #word{background:var(--near);color:#fff;padding:6px 0 24px}
 #word p{font:600 clamp(19px,3vw,25px)/1.5 Hahmlet,"Noto Serif KR",serif}
@@ -63,10 +65,17 @@ header h1{font-size:clamp(20px,3.8vw,27px);line-height:1.25;margin:6px 0 4px}
       </div>
     </details>
   </div>
-  <svg id="scene" role="img" aria-label="성도들이 한 무리를 이루어 창세기에서 요한계시록으로 이어진 언덕길을 걷는 그림"></svg>
+  <div id="sceneBox"><svg id="scene" role="img" aria-label="성도들이 한 무리를 이루어 창세기에서 요한계시록으로 이어진 언덕길을 걷는 그림"></svg><button id="seeAll" hidden>모두 보기</button></div>
 </header>
 <div id="word"><p class="in">“주의 말씀은 내 발에 등이요 내 길에 빛이니이다” <small>시편 119:105</small></p></div>
 <div id="sum" hidden><div class="in"><p id="sumText" role="alert"></p></div></div>
+<style>
+#load{padding-block:44px;text-align:center}
+#load i{display:inline-block;width:9px;height:9px;margin:0 4px 12px;border-radius:50%;background:var(--glow);animation:step 1.2s infinite}
+#load i:nth-child(2){animation-delay:.2s}#load i:nth-child(3){animation-delay:.4s}
+@keyframes step{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
+</style>
+<div id="load" class="in" role="status"><i></i><i></i><i></i><p>기록을 불러오는 중입니다.</p><p class="soft">잠시만 기다려 주세요.</p></div>
 
 <style>
 #gate{padding-block:34px 60px}
@@ -168,6 +177,12 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
 #cK .sw{width:40px;height:40px;border-radius:50%;border:1px solid var(--line)}
 #cK [aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose)}
 #cdlg .go{display:flex;gap:8px;margin:0}#cdlg .go button{flex:1}
+#adlg{width:min(96vw,760px);height:min(88vh,820px);padding:18px;flex-direction:column;gap:10px}#adlg[open]{display:flex}
+#adlg .ah{display:flex;justify-content:space-between;align-items:center;margin:0}
+#aI{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:10px 14px;min-height:66px;font-size:15px}
+#aG{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;align-content:start;grid-auto-rows:max-content;flex:1;overflow-y:auto;margin:0;padding:3px}
+#aG button{display:grid;height:auto;align-content:start;justify-items:center;gap:3px;border:0;padding:6px 2px;font-size:14px;line-height:1.3}
+#aG [aria-pressed=true]{background:var(--panel);box-shadow:0 0 0 2px var(--rose)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw;z-index:9}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;flex:none}
 @media(max-width:520px){#noteF{display:grid}}
@@ -180,6 +195,7 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
   <div class="row sp head"><h2>함께 걷는 분들</h2><input id="find" type="search" placeholder="이름 찾기" aria-label="이름 찾기"></div>
   <p class="soft">지금 나와 같은 책을 걷는 분이 먼저, 그다음은 가나다순입니다.</p>
   <div id="walk"></div>
+  <button id="moreW" hidden style="width:100%;margin-top:8px">모든 분 펼쳐 보기</button>
 
   <h2 class="head">오늘 마음에 남은 말씀</h2>
   <form id="noteF"><input id="note" maxlength="120" placeholder="예: 시편 23편, 부족함이 없다는 고백이 남았습니다" aria-label="마음에 남은 말씀 한 줄"><button class="main">나누기</button></form>
@@ -188,6 +204,7 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
 </div>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div></dialog>
 <dialog id="cdlg" aria-labelledby="cT"><h3 id="cT">함께 걸을 내 캐릭터</h3><div id="cBig"><span id="cP"></span><div><div id="cS"></div><button id="cR">아무거나 골라 보기</button></div></div><div id="cT2" role="tablist"></div><div id="cK"></div><div class="go"><button id="cNo">닫기</button><button class="main" id="cOk">선택하기</button></div></dialog>
+<dialog id="adlg" aria-labelledby="aT"><div class="ah"><h3 id="aT">함께 걷는 분들</h3><button id="aNo">닫기</button></div><input id="aQ" type="search" placeholder="이름 찾기" aria-label="이름 찾기"><p id="aI" role="status"></p><div id="aG"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 
 <script src="config.js"></script>
@@ -294,27 +311,36 @@ const face=(l,z)=>`<svg class="face" width="${z}" height="${z}" viewBox="-29 -70
 /* 첫 화면 그림: 한 무리가 함께 움직입니다 */
 const draw=()=>{
   const v=$('scene'),w=v.clientWidth,h=v.clientHeight;if(!w)return;
-  const y=x=>{const t=x/w;return h*(.9-.27*t)+Math.sin(t*5.2)*h*.035};
+  const all=S?S.people:0,wide=w>=600,top0=wide?1:.82;let k=top0,gap=0,per=1,rows=1;
+  for(const[z,max]of[[1,1],[.85,2],[.7,3],[.58,4],[.48,6]]){k=top0*z;gap=(wide?15:12.5)*k;per=Math.floor(w*.86/gap);rows=Math.max(1,Math.ceil(all/per));if(rows<=max)break}
+  rows=Math.min(rows,6);const n=Math.min(all,per*rows),col=Math.ceil(n/rows)||1,step=13*k,deep=(rows-1)*step;
+  const y=x=>{const t=x/w;return h*(.9-.27*t)+Math.sin(t*5.2)*h*.035-deep};
   const hill=f=>{let d='M0 '+h;for(let i=0;i<=40;i++)d+=`L${(w*i/40).toFixed(1)} ${f(i/40).toFixed(1)}`;return d+`L${w} ${h}Z`};
-  let road='';for(let i=0;i<=40;i++)road+=(i?'L':'M')+(w*i/40).toFixed(1)+' '+(y(w*i/40)+4).toFixed(1);
-  const lit=S?[...S.lit].filter(c=>c!=='0').length:0,n=S?Math.min(S.people,w<600?16:34):0;
-  const gap=w<600?10:15,half=n*gap/2,cx=Math.max(half+22,Math.min(w-half-22,w*(.12+.76*lit/TOTAL)));
+  let road='';for(let i=0;i<=40;i++)road+=(i?'L':'M')+(w*i/40).toFixed(1)+' '+(y(w*i/40)+4+deep/2).toFixed(1);
+  const lit=S?[...S.lit].filter(c=>c!=='0').length:0,half=col*gap/2,cx=Math.max(half+18,Math.min(w-half-18,w*(.12+.76*lit/TOTAL)));
   const sx=w*.86,sy=h*.44;
   let ppl='';
   /* 내 캐릭터는 무리 한가운데에 섭니다 */
-  const ms=S&&S.members?S.members.filter(m=>m.id!==S.me.id).slice(0,Math.max(0,n-1)):[];if(S&&S.members)ms.splice(n>>1,0,{...S.me,self:1});
-  for(let i=0;i<n;i++){const m=ms[i],x=cx-half+gap*(i+.5)+(m&&m.self?0:((i*7)%5-2)*1.5),k=w<600?.82:1,yy=y(x)+(m&&m.self?9:[3,8,5,9,2][i%5]);
-    ppl+=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k})"><ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(m?lookOf(m):lookOf({id:'p'+i}))}${m&&m.self?'<path d="M-7-85H7L0-74Z" fill="#b92f55" stroke="#fff" stroke-width="1"/>':''}</g>`}
+  let ms=[];
+  if(S&&S.members){ms=S.members.filter(m=>m.id!==S.me.id);
+    if(ms.length>n-1)for(let i=ms.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]} /* 다 설 수 없을 만큼 많으면 열 때마다 다른 분들이 섭니다 */
+    ms=ms.slice(0,Math.max(0,n-1));ms.splice(Math.max(0,Math.min(ms.length,(rows-1)*col+Math.floor((n-(rows-1)*col)/2))),0,{...S.me,self:1})}
+  let mark='';
+  for(let i=0;i<n;i++){const m=ms[i],q=Math.floor(i/col),c=i%col,inRow=q===rows-1?n-q*col:col,me=m&&m.self;
+    const x=cx-inRow*gap/2+gap*(c+.5)+(me?0:((i*7)%5-2)*1.3*k)+(q%2?gap*.25:0),yy=y(x)+q*step+(me?9:[3,8,5,9,2][i%5])*(rows>1?.5:1),at=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k.toFixed(3)})">`;
+    ppl+=`${at}<ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(lookOf(m||{id:'p'+i}))}</g>`;
+    if(me)mark=`<g transform="translate(${x.toFixed(1)} ${(yy-74*k).toFixed(1)})"><path d="M-7-11H7L0 0Z" fill="#b92f55" stroke="#fff" stroke-width="1.3"/></g>`}
+  ppl+=mark;
   v.setAttribute('viewBox',`0 0 ${w} ${h}`);
   v.innerHTML=`<circle cx="${sx}" cy="${sy}" r="${h*.42}" fill="var(--sun)" opacity=".18"/><circle cx="${sx}" cy="${sy}" r="${h*.29}" fill="var(--sun)" opacity=".28"/><circle cx="${sx}" cy="${sy}" r="${h*.16}" fill="var(--sun)"/>
   <path d="${hill(t=>h*(.56+.09*Math.sin(t*7+1)))}" fill="var(--far)" opacity=".6"/><path d="${hill(t=>h*(.7+.1*Math.sin(t*5+3.4)-.05*t))}" fill="var(--mid)"/>
-  <path d="${hill(t=>y(t*w))}" fill="var(--near)"/><path d="${road}" fill="none" stroke="var(--road)" stroke-width="7"/>${ppl}
-  <g fill="#fff" font-size="14"><text x="16" y="${h-3}">창세기</text><text x="${w-16}" y="${y(w)+34}" text-anchor="end">요한계시록</text></g>`;
+  <path d="${hill(t=>y(t*w))}" fill="var(--near)"/><path d="${road}" fill="none" stroke="var(--road)" stroke-width="${(7+deep).toFixed(1)}"/>${ppl}
+  <g fill="#fff" font-size="14"><text x="16" y="${h-3}">창세기</text><text x="${w-16}" y="${y(w)+deep+30}" text-anchor="end">요한계시록</text></g>`;
 };
 const ro=new ResizeObserver(draw);ro.observe($('scene'));
 
 /* 이 띠는 기록을 불러오지 못했을 때만 보입니다 */
-const sum=()=>{$('sum').hidden=true};
+const sum=()=>{$('sum').hidden=$('load').hidden=true};
 const got=()=>M.filter(x=>x==='1').length;
 const nextI=()=>{for(let k=1;k<=TOTAL;k++){const i=(pos+k+TOTAL)%TOTAL;if(M[i]!=='1')return i}return -1};
 const inBook=b=>M.slice(BK[b].s,BK[b].s+BK[b].c).filter(x=>x==='1').length;
@@ -350,13 +376,22 @@ const map=()=>{$('map').innerHTML=BK.map((b,i)=>{const n=[...S.lit.slice(b.s,b.s
   if(pick<0){const mine=pos>=0?bookOf(pos):0;pick=mine}info()};
 const info=()=>{document.querySelectorAll('#map button').forEach((e,i)=>e.setAttribute('aria-pressed',i===pick));const b=BK[pick],n=[...S.lit.slice(b.s,b.s+b.c)].filter(c=>c!=='0').length,who=S.members.filter(m=>m.book===pick).map(m=>m.name+'님');
   $('mapInfo').textContent=`${b.n} ${b.c}${unit(pick)} 가운데 ${n}${unit(pick)}을 함께 펼쳤습니다. `+(who.length?`지금 ${who.slice(0,8).join(', ')}${who.length>8?` 외 ${who.length-8}명`:''}이 걷고 있습니다.`:'지금 이 책을 걷는 분은 아직 없습니다.')};
+const status=m=>!m.open?'함께 걷는 중':m.book<0?(m.rounds?`${m.rounds}번 완독하고 다시 걷는 중`:'첫걸음을 준비하는 중'):`${BK[m.book].n} 걷는 중 · 지금까지 ${num(m.count)}장${m.rounds?` · ${m.rounds}번 완독`:''}`;
+let more=false;const FIRST=12;
 const walk=()=>{const mine=pos>=0?bookOf(pos):-1,q=$('find').value.trim(),near=m=>mine>=0&&m.book===mine?0:1;
-  const l=S.members.filter(m=>m.name.includes(q)).sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ko'));
-  $('walk').innerHTML=l.map(m=>{const self=m.id===S.me.id;return`<div class="w">${face(lookOf(m),46)}<div><strong>${esc(m.name)}${self?' (나)':''}${m.today?'<small>오늘 걸었어요</small>':''}</strong><p class="soft">${!m.open?'함께 걷는 중':m.book<0?(m.rounds?`${m.rounds}번 완독하고 다시 걷는 중`:'첫걸음을 준비하는 중'):`${BK[m.book].n} 걷는 중 · 지금까지 ${num(m.count)}장${m.rounds?` · ${m.rounds}번 완독`:''}`}</p>${m.open?`<div class="bar"><i style="width:${m.count?Math.max(2,m.count/TOTAL*100):0}%"></i></div>`:''}</div>${self?'':`<button data-c="${esc(m.id)}">응원</button>`}</div>`}).join('')||'<p class="soft">찾는 이름이 없습니다.</p>'};
+  const l=S.members.filter(m=>m.name.includes(q)).sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ko')),part=more||q||l.length<=FIRST+3?l:l.slice(0,FIRST);
+  $('walk').innerHTML=part.map(m=>{const self=m.id===S.me.id;return`<div class="w">${face(lookOf(m),46)}<div><strong>${esc(m.name)}${self?' (나)':''}${m.today?'<small>오늘 걸었어요</small>':''}</strong><p class="soft">${status(m)}</p>${m.open?`<div class="bar"><i style="width:${m.count?Math.max(2,m.count/TOTAL*100):0}%"></i></div>`:''}</div>${self?'':`<button data-c="${esc(m.id)}">응원</button>`}</div>`}).join('')||'<p class="soft">찾는 이름이 없습니다.</p>';
+  $('moreW').hidden=part.length===l.length};
+/* 모두 보기: 큰 캐릭터와 이름 */
+let who=null;
+const everyone=()=>{const q=$('aQ').value.trim(),l=S.members.filter(m=>m.name.includes(q)).sort((a,b)=>(b.id===S.me.id)-(a.id===S.me.id)||a.name.localeCompare(b.name,'ko'));
+  $('aG').innerHTML=l.map(m=>`<button data-w="${esc(m.id)}" aria-pressed="${m.id===who}">${face(lookOf(m),62)}<span>${esc(m.name)}${m.id===S.me.id?' (나)':''}</span></button>`).join('')||'<p class="soft">찾는 이름이 없습니다.</p>'};
+const person=()=>{const m=S.members.find(x=>x.id===who);$('aI').innerHTML=m?`<span><strong>${esc(m.name)}님</strong>${m.today?' · 오늘 걸었어요':''}<br>${status(m)}</span>${m.id===S.me.id?'':`<button data-c="${esc(m.id)}">응원</button>`}`:'<span class="soft">캐릭터를 누르면 어디를 걷고 계신지 보입니다.</span>'};
+const showAll=()=>{if(!S||!S.me)return;who=null;$('aQ').value='';everyone();person();$('adlg').showModal();$('aNo').focus()};
 const notes=()=>{$('notes').innerHTML=S.notes.map(n=>`<div class="nt"><p>${esc(n.text)}</p><p class="soft">${esc(n.name)} · ${esc(n.date)}${n.mine?` <button class="text" data-del="${esc(n.id)}">지우기</button>`:''}</p></div>`).join('')||'<p class="soft">첫 나눔을 남겨 주세요.</p>'};
 const cheers=()=>{const c=S.me.cheers;$('cheers').hidden=!c.length;$('cheers').innerHTML='<h3>받은 응원</h3>'+c.slice(0,4).map(x=>`<p>${esc(x.from)}님: ${esc(x.text)} <span class="soft">${esc(x.date)}</span></p>`).join('')};
 
-const take=s=>{S=s;sum();draw();if(!s.me)return;M=[...s.me.marks];pos=s.me.pos;
+const take=s=>{S=s;sum();draw();$('seeAll').hidden=!s.me;$('sceneBox').classList.toggle('on',!!s.me);if(!s.me)return;M=[...s.me.marks];pos=s.me.pos;
   if(Object.keys(pend).length){for(const i in pend)M[i]=pend[i]?'1':'0'}
   cheers();top_();map();walk();notes()};
 const tab=a=>{$('me').hidden=a;$('all').hidden=!a;$('tMe').setAttribute('aria-selected',!a);$('tAll').setAttribute('aria-selected',a)};
@@ -366,15 +401,15 @@ async function enter(){const s=await call('state');
   if(live&&p&&p.pend){pend=p.pend;s.me.pos=p.pos}
   $('gate').hidden=true;$('app').hidden=false;open=new Set();pick=-1;take(s);books();tab(false);flush();if(live&&!s.me.look&&!$('cdlg').open)choose()}
 const leave=()=>{token=null;pend={};clearTimeout(timer);LS.set('token',null);LS.set('pend',null);enter().catch(fail)};
-const fail=e=>{if(e.message==='AUTH')return leave();$('sum').hidden=false;$('sumText').innerHTML='';$('sumText').append('기록을 불러오지 못했습니다. ');const b=document.createElement('button');b.textContent='다시 시도';b.style.color='var(--ink)';b.onclick=()=>enter().catch(fail);$('sumText').append(b)};
+const fail=e=>{if(e.message==='AUTH')return leave();$('sum').hidden=false;$('load').hidden=true;$('sumText').innerHTML='';$('sumText').append('기록을 불러오지 못했습니다. ');const b=document.createElement('button');b.textContent='다시 시도';b.style.color='var(--ink)';b.onclick=()=>{$('sum').hidden=true;$('load').hidden=false;enter().catch(fail)};$('sumText').append(b)};
 const tell=e=>e.message==='AUTH'?leave():toast(e.message);
 const refresh=async()=>{$('reload').disabled=true;try{await flush();const s=await call('state');take(s);BK.forEach((_,b)=>patch(b))}catch(e){tell(e)}$('reload').disabled=false};
 
 let fresh=true;
 const mode=n=>{fresh=n;$('mNew').setAttribute('aria-pressed',n);$('mOld').setAttribute('aria-pressed',!n);$('codeBox').hidden=$('consent').hidden=!n;$('fGo').textContent=n?'걷기 시작':'이어서 걷기';$('fErr').textContent=''};
 $('mNew').onclick=()=>mode(true);$('mOld').onclick=()=>mode(false);
-$('f').onsubmit=async e=>{e.preventDefault();$('fGo').disabled=true;$('fErr').textContent='';
-  try{const r=await call(fresh?'join':'login',{name:$('fName').value.trim(),pin:$('fPin').value,code:$('fCode').value});token=r.token;if(live)LS.set('token',token);$('f').reset();await enter();scrollTo(0,0);if(fresh&&!live)choose()}catch(x){$('fErr').textContent=x.message}$('fGo').disabled=false};
+$('f').onsubmit=async e=>{e.preventDefault();$('fGo').disabled=true;$('fGo').textContent='들어가는 중입니다';$('fErr').textContent='';
+  try{const r=await call(fresh?'join':'login',{name:$('fName').value.trim(),pin:$('fPin').value,code:$('fCode').value});token=r.token;if(live)LS.set('token',token);$('f').reset();await enter();scrollTo(0,0);if(fresh&&!live)choose()}catch(x){$('fErr').textContent=x.message}$('fGo').disabled=false;$('fGo').textContent=fresh?'걷기 시작':'이어서 걷기'};
 $('tMe').onclick=()=>tab(false);$('tAll').onclick=()=>{tab(true);refresh()};$('reload').onclick=refresh;
 $('readNext').onclick=async()=>{const i=nextI();if(i>=0){setMany([i],1,label(i)+' 읽음');return}
   try{await flush();take(await call('round'));books()}catch(e){tell(e)}};
@@ -404,9 +439,13 @@ $('books').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t
     e.firstChild.focus({preventScroll:true});if(open.has(b))e.lastChild.scrollIntoView({block:'nearest'});e.firstChild.scrollIntoView({block:'nearest'})}};
 $('map').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pick=+b.dataset.m;info()}};
 $('find').oninput=walk;
-$('walk').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const m=S.members.find(x=>x.id===b.dataset.c);$('dlgT').textContent=m.name+'님께 응원 보내기';
+const cheerTo=e=>{const b=e.target.closest('[data-c]');if(!b)return;const m=S.members.find(x=>x.id===b.dataset.c);$('dlgT').textContent=m.name+'님께 응원 보내기';
   $('dlgB').innerHTML=CHEERS.map(c=>`<button>${c}</button>`).join('')+'<button class="text">닫기</button>';
-  $('dlgB').onclick=async x=>{const t=x.target.closest('button');if(!t)return;$('dlg').close();if(t.className)return;try{await call('cheer',{to:m.id,text:t.textContent});toast(m.name+'님께 응원을 보냈습니다.')}catch(z){tell(z)}};$('dlg').showModal()};
+  $('dlgB').onclick=async x=>{const t=x.target.closest('button');if(!t)return;$('dlg').close();if(t.className)return;const say=z=>{if($('adlg').open&&who===m.id){$('aI').textContent=z}else toast(z)};try{await call('cheer',{to:m.id,text:t.textContent});say(m.name+'님께 응원을 보냈습니다.')}catch(z){z.message==='AUTH'?tell(z):say(z.message)}};$('dlg').showModal()};
+$('walk').onclick=$('aI').onclick=cheerTo;
+$('moreW').onclick=()=>{more=true;walk()};
+$('seeAll').onclick=e=>{e.stopPropagation();showAll()};$('scene').onclick=showAll;$('aNo').onclick=()=>$('adlg').close();$('aQ').oninput=everyone;
+$('aG').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;$('aG').querySelectorAll('[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed',false));b.setAttribute('aria-pressed',true);person()};
 $('noteF').onsubmit=async e=>{e.preventDefault();const v=$('note').value.trim();if(!v)return;const b=$('noteF').lastElementChild;b.disabled=true;try{S.notes=(await call('note',{text:v})).notes;$('note').value='';notes()}catch(x){tell(x)}b.disabled=false};
 $('notes').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;b.disabled=true;try{S.notes=(await call('unnote',{id:b.dataset.del})).notes;notes()}catch(x){b.disabled=false;tell(x)}};
 /* 인사말 바깥을 누르거나 Esc를 누르면 닫힙니다 */
