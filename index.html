@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함께 걷는 성경읽기표</title>
-<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있고, 그림을 누르면 모두의 캐릭터와 이름이 보인다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
+<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있고, 그림 속 캐릭터를 누르면 누구인지 보인다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -42,7 +42,9 @@ header h1{font-size:clamp(20px,3.8vw,27px);line-height:1.25;margin:6px 0 4px}
 #introD summary{cursor:pointer;width:fit-content;font-size:16px;font-weight:700;line-height:44px}
 #introD div{position:absolute;left:0;top:100%;width:min(100%,640px);display:grid;gap:8px;padding:16px 18px;border-radius:14px;background:var(--sky1);background:color-mix(in srgb,var(--sky1) 98%,transparent);font-size:15px}
 #sceneBox{position:relative}#sceneBox.on #scene{cursor:pointer}
-#seeAll{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:4px;min-height:40px;padding:4px 14px;font-size:14px;background:#54204a;border-color:#ffffff80;color:#fff}
+#tip{position:absolute;z-index:4;width:max-content;max-width:min(270px,calc(100% - 16px));background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 12px;box-shadow:0 3px 14px #35152f55;font-size:14px;line-height:1.45;display:flex;gap:10px;align-items:center}
+#tip strong{font-size:16px}#tip button{flex:none;min-height:40px;padding:4px 12px}
+#tip::after{content:"";position:absolute;top:100%;left:var(--a);margin-left:-8px;border:8px solid transparent;border-top-color:var(--bg);border-bottom:0}
 #scene{display:block;width:100%;height:clamp(230px,34vw,340px);margin-top:-8px}
 #word{background:var(--near);color:#fff;padding:6px 0 24px}
 #word p{font:600 clamp(19px,3vw,25px)/1.5 Hahmlet,"Noto Serif KR",serif}
@@ -65,7 +67,7 @@ header h1{font-size:clamp(20px,3.8vw,27px);line-height:1.25;margin:6px 0 4px}
       </div>
     </details>
   </div>
-  <div id="sceneBox"><svg id="scene" role="img" aria-label="성도들이 한 무리를 이루어 창세기에서 요한계시록으로 이어진 언덕길을 걷는 그림"></svg><button id="seeAll" hidden>모두 보기</button></div>
+  <div id="sceneBox"><svg id="scene" role="img" aria-label="성도들이 한 무리를 이루어 창세기에서 요한계시록으로 이어진 언덕길을 걷는 그림"></svg><div id="tip" role="status" hidden></div></div>
 </header>
 <div id="word"><p class="in">“주의 말씀은 내 발에 등이요 내 길에 빛이니이다” <small>시편 119:105</small></p></div>
 <div id="sum" hidden><div class="in"><p id="sumText" role="alert"></p></div></div>
@@ -177,12 +179,6 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
 #cK .sw{width:40px;height:40px;border-radius:50%;border:1px solid var(--line)}
 #cK [aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose)}
 #cdlg .go{display:flex;gap:8px;margin:0}#cdlg .go button{flex:1}
-#adlg{width:min(96vw,760px);height:min(88vh,820px);padding:18px;flex-direction:column;gap:10px}#adlg[open]{display:flex}
-#adlg .ah{display:flex;justify-content:space-between;align-items:center;margin:0}
-#aI{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:10px 14px;min-height:66px;font-size:15px}
-#aG{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;align-content:start;grid-auto-rows:max-content;flex:1;overflow-y:auto;margin:0;padding:3px}
-#aG button{display:grid;height:auto;align-content:start;justify-items:center;gap:3px;border:0;padding:6px 2px;font-size:14px;line-height:1.3}
-#aG [aria-pressed=true]{background:var(--panel);box-shadow:0 0 0 2px var(--rose)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw;z-index:9}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;flex:none}
 @media(max-width:520px){#noteF{display:grid}}
@@ -204,7 +200,6 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
 </div>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div></dialog>
 <dialog id="cdlg" aria-labelledby="cT"><h3 id="cT">함께 걸을 내 캐릭터</h3><div id="cBig"><span id="cP"></span><div><div id="cS"></div><button id="cR">아무거나 골라 보기</button></div></div><div id="cT2" role="tablist"></div><div id="cK"></div><div class="go"><button id="cNo">닫기</button><button class="main" id="cOk">선택하기</button></div></dialog>
-<dialog id="adlg" aria-labelledby="aT"><div class="ah"><h3 id="aT">함께 걷는 분들</h3><button id="aNo">닫기</button></div><input id="aQ" type="search" placeholder="이름 찾기" aria-label="이름 찾기"><p id="aI" role="status"></p><div id="aG"></div></dialog>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 
 <script src="config.js"></script>
@@ -309,7 +304,9 @@ const fig=l=>{const[hr,ci,bd,it,sx]=l.split('-').map(Number),c=COLORS[ci],d='#35
 const face=(l,z)=>`<svg class="face" width="${z}" height="${z}" viewBox="-29 -70 74 74" aria-hidden="true">${fig(l)}</svg>`;
 
 /* 첫 화면 그림: 한 무리가 함께 움직입니다 */
+let spots=[];
 const draw=()=>{
+  $('tip').hidden=true;spots=[];
   const v=$('scene'),w=v.clientWidth,h=v.clientHeight;if(!w)return;
   const all=S?S.people:0,wide=w>=600,top0=wide?1:.82;let k=top0,gap=0,per=1,rows=1;
   for(const[z,max]of[[1,1],[.85,2],[.7,3],[.58,4],[.48,6]]){k=top0*z;gap=(wide?15:12.5)*k;per=Math.floor(w*.86/gap);rows=Math.max(1,Math.ceil(all/per));if(rows<=max)break}
@@ -329,6 +326,7 @@ const draw=()=>{
   for(let i=0;i<n;i++){const m=ms[i],q=Math.floor(i/col),c=i%col,inRow=q===rows-1?n-q*col:col,me=m&&m.self;
     const x=cx-inRow*gap/2+gap*(c+.5)+(me?0:((i*7)%5-2)*1.3*k)+(q%2?gap*.25:0),yy=y(x)+q*step+(me?9:[3,8,5,9,2][i%5])*(rows>1?.5:1),at=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${k.toFixed(3)})">`;
     ppl+=`${at}<ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(lookOf(m||{id:'p'+i}))}</g>`;
+    if(m)spots.push({x,y:yy,k,id:m.id});
     if(me)mark=`<g transform="translate(${x.toFixed(1)} ${(yy-74*k).toFixed(1)})"><path d="M-7-11H7L0 0Z" fill="#b92f55" stroke="#fff" stroke-width="1.3"/></g>`}
   ppl+=mark;
   v.setAttribute('viewBox',`0 0 ${w} ${h}`);
@@ -382,16 +380,10 @@ const walk=()=>{const mine=pos>=0?bookOf(pos):-1,q=$('find').value.trim(),near=m
   const l=S.members.filter(m=>m.name.includes(q)).sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ko')),part=more||q||l.length<=FIRST+3?l:l.slice(0,FIRST);
   $('walk').innerHTML=part.map(m=>{const self=m.id===S.me.id;return`<div class="w">${face(lookOf(m),46)}<div><strong>${esc(m.name)}${self?' (나)':''}${m.today?'<small>오늘 걸었어요</small>':''}</strong><p class="soft">${status(m)}</p>${m.open?`<div class="bar"><i style="width:${m.count?Math.max(2,m.count/TOTAL*100):0}%"></i></div>`:''}</div>${self?'':`<button data-c="${esc(m.id)}">응원</button>`}</div>`}).join('')||'<p class="soft">찾는 이름이 없습니다.</p>';
   $('moreW').hidden=part.length===l.length};
-/* 모두 보기: 큰 캐릭터와 이름 */
-let who=null;
-const everyone=()=>{const q=$('aQ').value.trim(),l=S.members.filter(m=>m.name.includes(q)).sort((a,b)=>(b.id===S.me.id)-(a.id===S.me.id)||a.name.localeCompare(b.name,'ko'));
-  $('aG').innerHTML=l.map(m=>`<button data-w="${esc(m.id)}" aria-pressed="${m.id===who}">${face(lookOf(m),62)}<span>${esc(m.name)}${m.id===S.me.id?' (나)':''}</span></button>`).join('')||'<p class="soft">찾는 이름이 없습니다.</p>'};
-const person=()=>{const m=S.members.find(x=>x.id===who);$('aI').innerHTML=m?`<span><strong>${esc(m.name)}님</strong>${m.today?' · 오늘 걸었어요':''}<br>${status(m)}</span>${m.id===S.me.id?'':`<button data-c="${esc(m.id)}">응원</button>`}`:'<span class="soft">캐릭터를 누르면 어디를 걷고 계신지 보입니다.</span>'};
-const showAll=()=>{if(!S||!S.me)return;who=null;$('aQ').value='';everyone();person();$('adlg').showModal();$('aNo').focus()};
 const notes=()=>{$('notes').innerHTML=S.notes.map(n=>`<div class="nt"><p>${esc(n.text)}</p><p class="soft">${esc(n.name)} · ${esc(n.date)}${n.mine?` <button class="text" data-del="${esc(n.id)}">지우기</button>`:''}</p></div>`).join('')||'<p class="soft">첫 나눔을 남겨 주세요.</p>'};
 const cheers=()=>{const c=S.me.cheers;$('cheers').hidden=!c.length;$('cheers').innerHTML='<h3>받은 응원</h3>'+c.slice(0,4).map(x=>`<p>${esc(x.from)}님: ${esc(x.text)} <span class="soft">${esc(x.date)}</span></p>`).join('')};
 
-const take=s=>{S=s;sum();draw();$('seeAll').hidden=!s.me;$('sceneBox').classList.toggle('on',!!s.me);if(!s.me)return;M=[...s.me.marks];pos=s.me.pos;
+const take=s=>{S=s;sum();draw();$('sceneBox').classList.toggle('on',!!s.me);if(!s.me)return;M=[...s.me.marks];pos=s.me.pos;
   if(Object.keys(pend).length){for(const i in pend)M[i]=pend[i]?'1':'0'}
   cheers();top_();map();walk();notes()};
 const tab=a=>{$('me').hidden=a;$('all').hidden=!a;$('tMe').setAttribute('aria-selected',!a);$('tAll').setAttribute('aria-selected',a)};
@@ -441,15 +433,21 @@ $('map').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pick=+b.dataset.
 $('find').oninput=walk;
 const cheerTo=e=>{const b=e.target.closest('[data-c]');if(!b)return;const m=S.members.find(x=>x.id===b.dataset.c);$('dlgT').textContent=m.name+'님께 응원 보내기';
   $('dlgB').innerHTML=CHEERS.map(c=>`<button>${c}</button>`).join('')+'<button class="text">닫기</button>';
-  $('dlgB').onclick=async x=>{const t=x.target.closest('button');if(!t)return;$('dlg').close();if(t.className)return;const say=z=>{if($('adlg').open&&who===m.id){$('aI').textContent=z}else toast(z)};try{await call('cheer',{to:m.id,text:t.textContent});say(m.name+'님께 응원을 보냈습니다.')}catch(z){z.message==='AUTH'?tell(z):say(z.message)}};$('dlg').showModal()};
-$('walk').onclick=$('aI').onclick=cheerTo;
+  $('dlgB').onclick=async x=>{const t=x.target.closest('button');if(!t)return;$('dlg').close();if(t.className)return;try{await call('cheer',{to:m.id,text:t.textContent});toast(m.name+'님께 응원을 보냈습니다.')}catch(z){tell(z)}};$('dlg').showModal()};
+$('walk').onclick=cheerTo;
 $('moreW').onclick=()=>{more=true;walk()};
-$('seeAll').onclick=e=>{e.stopPropagation();showAll()};$('scene').onclick=showAll;$('aNo').onclick=()=>$('adlg').close();$('aQ').oninput=everyone;
-$('aG').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;$('aG').querySelectorAll('[aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed',false));b.setAttribute('aria-pressed',true);person()};
+
+/* 그림 속 캐릭터를 누르면 그 위에 이름이 뜹니다 */
+$('scene').onclick=e=>{const b=$('scene').getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,t=$('tip');let best=null,d=30;
+  for(const p of spots){const top=p.y-52*p.k,z=Math.hypot(px-p.x,py<top?top-py:py>p.y?py-p.y:0);if(z<=d){d=z;best=p}}
+  const m=best&&S.members.find(x=>x.id===best.id);t.hidden=!m;if(!m)return;
+  t.innerHTML=`<span><strong>${esc(m.name)}${m.id===S.me.id?' (나)':'님'}</strong>${m.today?' · 오늘 걸었어요':''}<br>${status(m)}</span>${m.id===S.me.id?'':`<button data-c="${esc(m.id)}">응원</button>`}`;
+  const w=t.offsetWidth,l=Math.max(8,Math.min(b.width-w-8,best.x-w/2));t.style.left=l+'px';t.style.bottom=b.height-(best.y-62*best.k)+8+'px';t.style.setProperty('--a',Math.max(16,Math.min(w-16,best.x-l))+'px')};
+$('tip').onclick=cheerTo;
 $('noteF').onsubmit=async e=>{e.preventDefault();const v=$('note').value.trim();if(!v)return;const b=$('noteF').lastElementChild;b.disabled=true;try{S.notes=(await call('note',{text:v})).notes;$('note').value='';notes()}catch(x){tell(x)}b.disabled=false};
 $('notes').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;b.disabled=true;try{S.notes=(await call('unnote',{id:b.dataset.del})).notes;notes()}catch(x){b.disabled=false;tell(x)}};
 /* 인사말 바깥을 누르거나 Esc를 누르면 닫힙니다 */
-addEventListener('click',e=>{if(!$('introD').contains(e.target))$('introD').open=false});
+addEventListener('click',e=>{if(!$('introD').contains(e.target))$('introD').open=false;if(!e.target.closest('#sceneBox,dialog'))$('tip').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('introD').open=false});
 enter().catch(fail);
 }
