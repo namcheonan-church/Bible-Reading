@@ -164,6 +164,7 @@ section.p{padding-block:28px 64px}
 .w strong small{color:var(--rose);font-weight:500;font-size:14px;margin-left:6px}
 #noteF{display:flex;gap:8px;margin:12px 0 8px}#noteF button{flex:none}
 .nt{border-top:1px solid var(--line);padding:14px 0}
+#pages{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}#pages button{min-width:44px;padding:6px 10px}#pages [aria-current=page]{background:var(--plum);border-color:var(--plum);color:var(--on);font-weight:700}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:24px;width:min(92vw,400px)}
 dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top:14px}
 .face{display:block;flex:none;background:#f9c3a6;border-radius:50%}
@@ -188,14 +189,16 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
   <p class="soft" style="margin-top:6px">한 분이라도 읽은 장은 색이 차오릅니다. 책을 누르면 그 책을 걷고 있는 분들이 보입니다.</p>
   <div id="map"></div><p id="mapInfo" role="status"></p>
 
+  <h2 class="head">오늘 마음에 남은 말씀</h2>
+  <form id="noteF"><input id="note" maxlength="120" placeholder="예: 시편 23편, 부족함이 없다는 고백이 남았습니다" aria-label="마음에 남은 말씀 한 줄"><button class="main">나누기</button></form>
+  <div id="notes"></div>
+  <nav id="pages" aria-label="나눔 쪽 번호"></nav>
+
   <div class="row sp head"><h2>함께 걷는 분들</h2><input id="find" type="search" placeholder="이름 찾기" aria-label="이름 찾기"></div>
   <p class="soft">지금 나와 같은 책을 걷는 분이 먼저, 그다음은 가나다순입니다.</p>
   <div id="walk"></div>
   <button id="moreW" hidden style="width:100%;margin-top:8px">모든 분 펼쳐 보기</button>
 
-  <h2 class="head">오늘 마음에 남은 말씀</h2>
-  <form id="noteF"><input id="note" maxlength="120" placeholder="예: 시편 23편, 부족함이 없다는 고백이 남았습니다" aria-label="마음에 남은 말씀 한 줄"><button class="main">나누기</button></form>
-  <div id="notes"></div>
 </section>
 </div>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div></dialog>
@@ -380,7 +383,11 @@ const walk=()=>{const mine=pos>=0?bookOf(pos):-1,q=$('find').value.trim(),near=m
   const l=S.members.filter(m=>m.name.includes(q)).sort((a,b)=>near(a)-near(b)||a.name.localeCompare(b.name,'ko')),part=more||q||l.length<=FIRST+3?l:l.slice(0,FIRST);
   $('walk').innerHTML=part.map(m=>{const self=m.id===S.me.id;return`<div class="w">${face(lookOf(m),46)}<div><strong>${esc(m.name)}${self?' (나)':''}${m.today?'<small>오늘 걸었어요</small>':''}</strong><p class="soft">${status(m)}</p>${m.open?`<div class="bar"><i style="width:${m.count?Math.max(2,m.count/TOTAL*100):0}%"></i></div>`:''}</div>${self?'':`<button data-c="${esc(m.id)}">응원</button>`}</div>`}).join('')||'<p class="soft">찾는 이름이 없습니다.</p>';
   $('moreW').hidden=part.length===l.length};
-const notes=()=>{$('notes').innerHTML=S.notes.map(n=>`<div class="nt"><p>${esc(n.text)}</p><p class="soft">${esc(n.name)} · ${esc(n.date)}${n.mine?` <button class="text" data-del="${esc(n.id)}">지우기</button>`:''}</p></div>`).join('')||'<p class="soft">첫 나눔을 남겨 주세요.</p>'};
+/* 나눔은 10개씩, 넘으면 1, 2, 3 쪽으로 나눕니다 */
+let pg=0;const PER=10;
+const notes=()=>{const all=S.notes,np=Math.ceil(all.length/PER);pg=Math.max(0,Math.min(pg,np-1));const S2={notes:all.slice(pg*PER,pg*PER+PER)};
+  $('notes').innerHTML=S2.notes.map(n=>`<div class="nt"><p>${esc(n.text)}</p><p class="soft">${esc(n.name)} · ${esc(n.date)}${n.mine?` <button class="text" data-del="${esc(n.id)}">지우기</button>`:''}</p></div>`).join('')||'<p class="soft">첫 나눔을 남겨 주세요.</p>';
+  $('pages').innerHTML=np>1?Array.from({length:np},(_,k)=>`<button data-pg="${k}" ${k===pg?'aria-current="page"':''} aria-label="${k+1}쪽">${k+1}</button>`).join(''):''};
 const cheers=()=>{const c=S.me.cheers;$('cheers').hidden=!c.length;$('cheers').innerHTML='<h3>받은 응원</h3>'+c.slice(0,4).map(x=>`<p>${esc(x.from)}님: ${esc(x.text)} <span class="soft">${esc(x.date)}</span></p>`).join('')};
 
 const take=s=>{S=s;sum();draw();$('sceneBox').classList.toggle('on',!!s.me);if(!s.me)return;M=[...s.me.marks];pos=s.me.pos;
@@ -444,7 +451,8 @@ $('scene').onclick=e=>{const b=$('scene').getBoundingClientRect(),px=e.clientX-b
   t.innerHTML=`<span><strong>${esc(m.name)}${m.id===S.me.id?' (나)':'님'}</strong>${m.today?' · 오늘 걸었어요':''}<br>${status(m)}</span>${m.id===S.me.id?'':`<button data-c="${esc(m.id)}">응원</button>`}`;
   const w=t.offsetWidth,l=Math.max(8,Math.min(b.width-w-8,best.x-w/2));t.style.left=l+'px';t.style.bottom=b.height-(best.y-62*best.k)+8+'px';t.style.setProperty('--a',Math.max(16,Math.min(w-16,best.x-l))+'px')};
 $('tip').onclick=cheerTo;
-$('noteF').onsubmit=async e=>{e.preventDefault();const v=$('note').value.trim();if(!v)return;const b=$('noteF').lastElementChild;b.disabled=true;try{S.notes=(await call('note',{text:v})).notes;$('note').value='';notes()}catch(x){tell(x)}b.disabled=false};
+$('noteF').onsubmit=async e=>{e.preventDefault();const v=$('note').value.trim();if(!v)return;const b=$('noteF').lastElementChild;b.disabled=true;try{S.notes=(await call('note',{text:v})).notes;pg=0;$('note').value='';notes()}catch(x){tell(x)}b.disabled=false};
+$('pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;pg=+b.dataset.pg;notes();$('note').closest('form').previousElementSibling.scrollIntoView({block:'start'})};
 $('notes').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;b.disabled=true;try{S.notes=(await call('unnote',{id:b.dataset.del})).notes;notes()}catch(x){b.disabled=false;tell(x)}};
 /* 인사말 바깥을 누르거나 Esc를 누르면 닫힙니다 */
 addEventListener('click',e=>{if(!$('introD').contains(e.target))$('introD').open=false;if(!e.target.closest('#sceneBox,dialog'))$('tip').hidden=true});
