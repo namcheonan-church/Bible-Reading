@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함께 걷는 성경읽기표</title>
-<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있고, 그림 속 캐릭터를 누르면 누구인지 보인다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
+<meta name="claude:search" content="남천안장로교회 성도들이 함께 쓰는 성경읽기표(성경 통독표). 읽은 장을 눌러 체크하고, 온 교회가 함께 펼친 성경과 서로의 걸음을 보며 응원을 보낸다. 월요일부터 토요일까지 설교 묵상과 어린이 설교 퀴즈도 하루씩 열린다. 함께 걷는 내 캐릭터의 성별, 머리, 옷, 소품도 고를 수 있고, 그림 속 캐릭터를 누르면 누구인지 보인다. 새벽 언덕길을 한 무리가 함께 걷는 그림이 첫 화면에 있고, 제목 아래 '함께 걷는 분들께'를 누르면 짧은 인사말이 그림 위에 펼쳐진다. Bible reading checklist and tracker.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -103,7 +103,7 @@ nav .in{display:flex;gap:8px;padding-block:9px}nav button{flex:1;max-width:220px
 </main>
 
 <div id="app" hidden>
-<nav><div class="in" role="tablist"><button role="tab" id="tMe" aria-controls="me" aria-selected="true">내 읽기표</button><button role="tab" id="tAll" aria-controls="all" aria-selected="false">함께 걷기</button></div></nav>
+<nav><div class="in" role="tablist"><button role="tab" id="tMe" aria-controls="me" aria-selected="true">내 읽기표</button><button role="tab" id="tAll" aria-controls="all" aria-selected="false">함께 걷기</button><button role="tab" id="tMed" aria-controls="med" aria-selected="false">함께 묵상</button></div></nav>
 
 <style>
 section.p{padding-block:28px 64px}
@@ -199,6 +199,31 @@ dialog::backdrop{background:#1b0f1a99}dialog div{display:grid;gap:8px;margin-top
   <div id="walk"></div>
   <button id="moreW" hidden style="width:100%;margin-top:8px">모든 분 펼쳐 보기</button>
 
+</section>
+<style>
+#medHead{background:var(--near);color:#fff;border-radius:16px;padding:20px 22px}
+#medHead h2{color:#fff;font-size:clamp(24px,4vw,30px);margin:4px 0}#medHead .soft{color:#f3d9e6}
+#medHead .tag{display:inline-block;background:var(--rose);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:8px}
+#medDays{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0}
+#medDays button{display:grid;padding:6px 0;min-height:58px;line-height:1.25}#medDays small{font-size:13px;color:var(--soft)}
+#medDays [aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--on)}#medDays [aria-pressed=true] small{color:inherit}
+#medSeg{display:flex;gap:8px;margin-bottom:14px}#medSeg button{flex:1}
+#medSeg [aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--on);font-weight:700}
+.mc,.qz{border-radius:16px;padding:20px 22px}.mc{background:var(--panel)}.qz{border:2px solid var(--glow)}
+.mc h3,.qz h3{font:700 clamp(21px,3.4vw,25px)/1.35 Hahmlet,"Noto Serif KR",serif;margin:4px 0 12px}
+.mc p+p{margin-top:12px}.mc h4{margin:20px 0 6px;font-size:16px;color:var(--rose)}.mc ol{margin:0;padding-left:22px}.mc li+li{margin-top:6px}
+#medDone{margin-top:20px;width:100%}#medDone[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--on);font-weight:700}
+.qq{padding:16px 0;border-top:1px solid var(--line)}.qq>p{font-size:18px}.op{display:grid;gap:7px;margin-top:10px}
+.op button{text-align:left;padding:10px 14px}.op button:disabled{opacity:1;cursor:default}
+.op .right{background:#2d6a4f;border-color:#2d6a4f;color:#fff;font-weight:700}.op .wrong{background:var(--rose);border-color:var(--rose);color:#fff}
+.why{margin-top:8px;font-size:15px}.score{margin-top:12px;font-weight:700;font-size:18px;color:var(--plum)}
+.wait{background:var(--panel);border-radius:16px;padding:28px 20px;text-align:center}
+</style>
+<section class="p in" id="med" role="tabpanel" aria-labelledby="tMed" hidden>
+  <div id="medHead"><p class="soft">이번 주 묵상을 불러오고 있습니다.</p></div>
+  <div id="medDays"></div>
+  <div id="medSeg" hidden><button id="medS0" aria-pressed="true">성도 묵상</button><button id="medS1" aria-pressed="false">어린이 설교 퀴즈</button></div>
+  <div id="medBody" aria-live="polite"></div>
 </section>
 </div>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div></dialog>
@@ -393,7 +418,7 @@ const cheers=()=>{const c=S.me.cheers;$('cheers').hidden=!c.length;$('cheers').i
 const take=s=>{S=s;sum();draw();$('sceneBox').classList.toggle('on',!!s.me);if(!s.me)return;M=[...s.me.marks];pos=s.me.pos;
   if(Object.keys(pend).length){for(const i in pend)M[i]=pend[i]?'1':'0'}
   cheers();top_();map();walk();notes()};
-const tab=a=>{$('me').hidden=a;$('all').hidden=!a;$('tMe').setAttribute('aria-selected',!a);$('tAll').setAttribute('aria-selected',a)};
+const tab=a=>{a=+a;['me','all','med'].forEach((x,i)=>{$(x).hidden=i!==a;$(['tMe','tAll','tMed'][i]).setAttribute('aria-selected',i===a)})};
 async function enter(){const s=await call('state');
   if(!s.me){take(s);$('gate').hidden=false;$('app').hidden=true;return}
   const p=(()=>{try{return JSON.parse(LS.get('pend'))}catch(e){return null}})();
@@ -409,7 +434,7 @@ const mode=n=>{fresh=n;$('mNew').setAttribute('aria-pressed',n);$('mOld').setAtt
 $('mNew').onclick=()=>mode(true);$('mOld').onclick=()=>mode(false);
 $('f').onsubmit=async e=>{e.preventDefault();$('fGo').disabled=true;$('fGo').textContent='들어가는 중입니다';$('fErr').textContent='';
   try{const r=await call(fresh?'join':'login',{name:$('fName').value.trim(),pin:$('fPin').value,code:$('fCode').value});token=r.token;if(live)LS.set('token',token);$('f').reset();await enter();scrollTo(0,0);if(fresh&&!live)choose()}catch(x){$('fErr').textContent=x.message}$('fGo').disabled=false;$('fGo').textContent=fresh?'걷기 시작':'이어서 걷기'};
-$('tMe').onclick=()=>tab(false);$('tAll').onclick=()=>{tab(true);refresh()};$('reload').onclick=refresh;
+$('tMe').onclick=()=>tab(false);$('tMed').onclick=()=>{tab(2);loadMed()};$('tAll').onclick=()=>{tab(true);refresh()};$('reload').onclick=refresh;
 $('readNext').onclick=async()=>{const i=nextI();if(i>=0){setMany([i],1,label(i)+' 읽음');return}
   try{await flush();take(await call('round'));books()}catch(e){tell(e)}};
 /* 캐릭터 고르기 */
@@ -457,6 +482,35 @@ $('notes').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return
 /* 인사말 바깥을 누르거나 Esc를 누르면 닫힙니다 */
 addEventListener('click',e=>{if(!$('introD').contains(e.target))$('introD').open=false;if(!e.target.closest('#sceneBox,dialog'))$('tip').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('introD').open=false});
+/* 함께 묵상: meditation.json에 담긴 한 주 치를 월요일부터 하루씩 엽니다 */
+let W=null,wd=-1,mv=+(LS.get('medmode')||0);
+const DAYS=['월','화','수','목','금','토'];
+const pd=x=>{const[a,b,c]=String(x).split('-').map(Number);return new Date(a,b-1,c)};
+const dayOf=i=>{const d=pd(W.start);d.setDate(d.getDate()+i);return d};
+const isOpen=i=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())>=dayOf(i)};
+const paras=x=>String(x||'').split(/\n\s*\n/).map(p=>`<p>${esc(p.trim())}</p>`).join('');
+const mk=k=>'med-'+W.start+'-'+wd+'-'+k;
+async function loadMed(){if(W)return medDraw();
+  try{const r=await fetch('meditation.json?v='+Date.now());if(!r.ok)throw 0;W=await r.json();if(!W.days||!W.start)throw 0}
+  catch(e){W=null;$('medHead').innerHTML='<p class="soft">이번 주 묵상을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>';return}
+  wd=-1;W.days.forEach((_,i)=>{if(isOpen(i))wd=i});medDraw()}
+function medDraw(){const sd=pd(W.date||W.start);
+  $('medHead').innerHTML=(W.sample?'<p class="tag">예시 묵상입니다. 설교문을 올리시면 그 주의 말씀이 이 자리에 들어갑니다.</p>':'')+`<p class="soft">${sd.getMonth()+1}월 ${sd.getDate()}일 주일 설교</p><h2>${esc(W.title)}</h2><p>${esc(W.text)}${W.preacher?' · '+esc(W.preacher):''}</p>`;
+  $('medDays').innerHTML=W.days.map((_,i)=>{const d=dayOf(i);return`<button data-d="${i}" aria-pressed="${i===wd}" ${isOpen(i)?'':'disabled'} aria-label="${DAYS[i]}요일 ${d.getMonth()+1}월 ${d.getDate()}일${isOpen(i)?'':', 아직 열리지 않음'}"><b>${DAYS[i]}</b><small>${d.getMonth()+1}/${d.getDate()}</small></button>`}).join('');
+  $('medSeg').hidden=wd<0;$('medS0').setAttribute('aria-pressed',mv===0);$('medS1').setAttribute('aria-pressed',mv===1);
+  if(wd<0){const d=dayOf(0);$('medBody').innerHTML=`<p class="wait">${d.getMonth()+1}월 ${d.getDate()}일 월요일부터 하루에 하나씩 열립니다.</p>`;return}
+  const D=W.days[wd];
+  if(mv===0){const m=D.med||{},done=LS.get(mk('done'))==='1';
+    $('medBody').innerHTML=`<article class="mc"><p class="soft">${DAYS[wd]}요일 · ${esc(m.read||'')}</p><h3>${esc(m.title||'')}</h3>${paras(m.body)}${(m.questions||[]).length?`<h4>묵상 질문</h4><ol>${m.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>`:''}${m.prayer?`<h4>기도</h4><p>${esc(m.prayer)}</p>`:''}<button id="medDone" aria-pressed="${done}">${done?'오늘 묵상을 마쳤습니다':'오늘 묵상을 마쳤어요'}</button></article>`;return}
+  const Q=D.quiz||[];let ch=[];try{ch=JSON.parse(LS.get(mk('quiz')))||[]}catch(e){}
+  const right=Q.filter((q,k)=>ch[k]===q.answer).length,all=Q.every((_,k)=>ch[k]!=null);
+  $('medBody').innerHTML=`<article class="qz"><p class="soft">${DAYS[wd]}요일 어린이 설교 퀴즈</p><h3>설교를 잘 들었나요?</h3>${Q.map((q,k)=>{const c=ch[k];return`<div class="qq"><p><b>${k+1}.</b> ${esc(q.q)}</p><div class="op">${q.options.map((o,j)=>`<button data-q="${k}" data-o="${j}" ${c!=null?'disabled':''} class="${c==null?'':j===q.answer?'right':j===c?'wrong':''}">${j+1}. ${esc(o)}</button>`).join('')}</div>${c==null?'':`<p class="why"><b>${c===q.answer?'맞았어요!':`정답은 ${q.answer+1}번이에요.`}</b> ${esc(q.why||'')}</p>`}</div>`}).join('')}${all?`<p class="score">${Q.length}문제 가운데 ${right}개를 맞혔어요.</p><button id="medRe" style="margin-top:10px">다시 풀기</button>`:''}</article>`}
+$('medDays').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;wd=+b.dataset.d;medDraw();$('medDays').children[wd].focus()};
+$('medSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mv=b.id==='medS1'?1:0;LS.set('medmode',mv);medDraw();b.focus()};
+$('medBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='medDone'){const k=mk('done');LS.set(k,LS.get(k)==='1'?null:'1');medDraw();$('medDone').focus();return}
+  if(b.id==='medRe'){LS.set(mk('quiz'),null);medDraw();return}
+  if(b.dataset.o!=null){let ch=[];try{ch=JSON.parse(LS.get(mk('quiz')))||[]}catch(x){}ch[+b.dataset.q]=+b.dataset.o;LS.set(mk('quiz'),JSON.stringify(ch));const y=scrollY;medDraw();scrollTo(0,y)}};
 enter().catch(fail);
 }
 </script>
