@@ -113,7 +113,7 @@ section.p{padding-block:28px 64px}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--glow)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.sp{justify-content:space-between}
 #pace{margin-top:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#pace button{padding:8px 0}
-#cheers{margin-top:16px;display:grid;gap:4px;padding:14px 22px;border:1px solid var(--glow);border-radius:16px}
+#cheers{margin-bottom:16px;display:grid;gap:4px;padding:14px 22px;border:1px solid var(--glow);border-radius:16px}
 .head{margin:38px 0 6px}
 #books{background:var(--panel);border-radius:20px;padding:6px 18px 22px;margin-top:14px}
 .grp{font-size:17px;margin:18px 2px 10px}
@@ -135,6 +135,7 @@ section.p{padding-block:28px 64px}
 @media(max-width:700px){#next{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="p in" id="me" role="tabpanel" aria-labelledby="tMe">
+  <div id="cheers" hidden></div>
   <div id="next">
     <div><div id="meRow"><button id="charBtn" aria-label="내 캐릭터 바꾸기"></button><div><p id="hello"></p><p class="where" id="where"></p></div></div><button class="main" id="readNext">읽었어요</button></div>
     <div>
@@ -144,7 +145,6 @@ section.p{padding-block:28px 64px}
       <p id="eta" style="margin-top:10px"></p>
     </div>
   </div>
-  <div id="cheers" hidden></div>
   <h2 class="head">성경읽기표</h2>
   <p class="soft">책을 누르면 장이 펼쳐집니다. 읽은 장을 누르면 체크되고, 다시 누르면 지워집니다. <span id="saved" role="status"></span></p>
   <div id="books"></div>
