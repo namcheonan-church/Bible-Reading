@@ -45,6 +45,7 @@ header h1{font-size:clamp(20px,3.8vw,27px);line-height:1.25;margin:6px 0 4px}
 #tip{position:absolute;z-index:4;width:max-content;max-width:min(270px,calc(100% - 16px));background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 12px;box-shadow:0 3px 14px #35152f55;font-size:14px;line-height:1.45;display:flex;gap:10px;align-items:center}
 #tip strong{font-size:16px}#tip button{flex:none;min-height:40px;padding:4px 12px}
 #tip::after{content:"";position:absolute;top:100%;left:var(--a);margin-left:-8px;border:8px solid transparent;border-top-color:var(--bg);border-bottom:0}
+#scene .me{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 #scene{display:block;width:100%;height:clamp(300px,40vw,400px);margin-top:-8px}
 #word{background:var(--near);color:#fff;padding:6px 0 24px}
 #word p{font:600 clamp(19px,3vw,25px)/1.5 Hahmlet,"Noto Serif KR",serif}
@@ -361,7 +362,7 @@ const draw=()=>{
   for(const p of list){const{x,y,k,m,dir}=p;
     ppl+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(k*dir).toFixed(3)} ${k.toFixed(3)})"><ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(lookOf(m||{id:'p'+p.i}))}</g>`;
     if(m)spots.push({x,y,k,id:m.id});
-    if(m&&m.self)mark=`<g transform="translate(${x.toFixed(1)} ${(y-60*k).toFixed(1)})"><path d="M-7-11H7L0 0Z" fill="#b92f55" stroke="#fff" stroke-width="1.3"/></g>`}
+    if(m&&m.self)mark=`<g transform="translate(${x.toFixed(1)} ${(y-54*k-4).toFixed(1)})"><g class="me"><rect x="-15" y="-40" width="30" height="22" rx="11" fill="#b92f55" stroke="#fff" stroke-width="1.5"/><text y="-24.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">나</text><path d="M-3.5-19V-9H-8L0 0L8-9H3.5V-19Z" fill="#b92f55" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g></g>`}
   const pts=(f,first)=>{let d='';for(let i=0;i<=30;i++){const[x,y]=f(i/30);d+=(i||!first?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
   const bend=(a,b,cx)=>{const[,ay]=a.f(1),[bx,by]=b.f(0);return`Q${cx.toFixed(1)} ${((ay+by)/2).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`};
   const road=pts(SEG[0].f,1)+bend(SEG[0],SEG[1],w*.99)+pts(SEG[1].f)+bend(SEG[1],SEG[2],w*.02)+pts(SEG[2].f);
