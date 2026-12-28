@@ -343,22 +343,25 @@ const draw=()=>{
     {f:t=>[w*(.9-.8*t),h*(.75-.07*t)+wv(t,2)],dir:-1,k:.78},
     {f:t=>[w*(.12+.72*t),h*(.585-.06*t)+wv(t,4)],dir:1,k:.6}];
   const L=[w*.9,w*.8,w*.72],wide=w>=600,base=wide?1:.82;
-  const all=S?S.people:0;let z=1,r=1,caps=[1,1,1];
-  for(const[zz,rr]of[[1,1],[.85,1],[.72,1],[.72,2],[.6,2],[.5,3],[.42,3],[.36,4],[.3,5]]){z=zz;r=rr;
-    caps=SEG.map((g,i)=>Math.max(1,Math.floor(L[i]/(24*base*z*g.k))));if(all<=r*caps.reduce((a,b)=>a+b))break}
-  const cap=caps.reduce((a,b)=>a+b),n=Math.min(all,r*cap),m=Math.ceil(n/r)||1;
-  const lit=S?[...S.lit].filter(c=>c!=='0').length:0,start=Math.max(0,Math.min(cap-m,Math.round(lit/TOTAL*cap-m/2)));
-  const slot=(i,q)=>{let g=0;while(g<2&&i>=caps[g]){i-=caps[g];g++}const S2=SEG[g],t=(i+.5)/caps[g],[x,y]=S2.f(t),k=base*z*S2.k;return{x:x+(q%2?12*k:0),y:y-q*15*k,k,g,dir:S2.dir}};
+  /* 두세 명씩 어울려 걷고, 무리와 무리 사이에는 틈이 있습니다 */
+  const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+  const offs=m=>{const o=[];let u=0,left=2+Math.floor(rnd(0)*3);for(let c=0;c<m;c++){o.push(u);u+=26+rnd(c+9)*6;if(--left===0){u+=20+rnd(c+40)*22;left=2+Math.floor(rnd(c+77)*3)}}return{o,len:u}};
+  const all=S?S.people:0;let z=1,r=1,C=[1,1,1],m=1,O={o:[0],len:1};
+  for(const[zz,rr]of[[1,1],[.85,1],[.72,1],[.72,2],[.6,2],[.5,3],[.42,3],[.36,4],[.3,5]]){z=zz;r=rr;m=Math.ceil(all/r)||1;
+    C=SEG.map((g,i)=>L[i]/(base*z*g.k));O=offs(m);if(O.len<=C[0]+C[1]+C[2])break}
+  const tot=C[0]+C[1]+C[2],n=all;
+  const lit=S?[...S.lit].filter(c=>c!=='0').length:0,start=Math.max(0,Math.min(Math.max(0,tot-O.len),lit/TOTAL*tot-O.len/2));
+  const slot=(c,q)=>{let u=Math.min(tot-1,start+O.o[c]+13),g=0;while(g<2&&u>=C[g]){u-=C[g];g++}const S2=SEG[g],t=u/C[g],[x,y]=S2.f(t),k=base*z*S2.k;return{x:x+(q%2?12*k:0)*S2.dir,y:y-q*15*k,k,g,dir:S2.dir}};
   let ms=[];
   if(S&&S.members){ms=S.members.filter(x=>x.id!==S.me.id).sort((a,b)=>rank(a.id)-rank(b.id)); /* 들어올 때마다 섞인 순서로 섭니다 */
     ms=ms.slice(0,Math.max(0,n-1));ms.splice(Math.min(ms.length,Math.floor(n/2)),0,{...S.me,self:1})}
-  const list=[];for(let i=0;i<n;i++){const p=slot(start+Math.floor(i/r),r-1-(i%r));list.push({...p,m:ms[i],i})}
+  const list=[];for(let i=0;i<n;i++){const p=slot(Math.floor(i/r),r-1-(i%r));list.push({...p,m:ms[i],i})}
   list.sort((a,b)=>b.g-a.g||a.y-b.y);
   let ppl='',mark='';
   for(const p of list){const{x,y,k,m,dir}=p;
     ppl+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(k*dir).toFixed(3)} ${k.toFixed(3)})"><ellipse cx="-7" cy="1" rx="13" ry="2.5" fill="#35152f" opacity=".3"/>${fig(lookOf(m||{id:'p'+p.i}))}</g>`;
     if(m)spots.push({x,y,k,id:m.id});
-    if(m&&m.self)mark=`<g transform="translate(${x.toFixed(1)} ${(y-74*k).toFixed(1)})"><path d="M-7-11H7L0 0Z" fill="#b92f55" stroke="#fff" stroke-width="1.3"/></g>`}
+    if(m&&m.self)mark=`<g transform="translate(${x.toFixed(1)} ${(y-60*k).toFixed(1)})"><path d="M-7-11H7L0 0Z" fill="#b92f55" stroke="#fff" stroke-width="1.3"/></g>`}
   const pts=(f,first)=>{let d='';for(let i=0;i<=30;i++){const[x,y]=f(i/30);d+=(i||!first?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
   const bend=(a,b,cx)=>{const[,ay]=a.f(1),[bx,by]=b.f(0);return`Q${cx.toFixed(1)} ${((ay+by)/2).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`};
   const road=pts(SEG[0].f,1)+bend(SEG[0],SEG[1],w*.99)+pts(SEG[1].f)+bend(SEG[1],SEG[2],w*.02)+pts(SEG[2].f);
